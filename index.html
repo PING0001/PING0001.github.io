@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>简历智能解析系统</title>
+</head>
+<body>
+
+  <input type="file" id="pdfFile" accept=".pdf" />
+  <button id="submitBtn" onclick="submitForm()">开始解析</button>
+
+  <br /><br />
+
+  <textarea id="requirement" placeholder="输入岗位需求"></textarea>
+
+  <br /><br />
+
+  <div>
+    <input type="text" id="field_name" placeholder="姓名" readonly /><br />
+    <input type="text" id="field_phone" placeholder="电话" readonly /><br />
+    <input type="text" id="field_email" placeholder="邮箱" readonly /><br />
+    <input type="text" id="field_address" placeholder="地址" readonly /><br />
+    <input type="text" id="field_job" placeholder="求职意向" readonly /><br />
+    <input type="text" id="field_years" placeholder="工作年限" readonly /><br />
+    <input type="text" id="field_edu" placeholder="学历" readonly /><br />
+    <input type="text" id="field_score" placeholder="匹配度评分" readonly /><br />
+    <input type="text" id="field_comment" placeholder="评语" readonly />
+  </div>
+
+  <script>
+    async function submitForm() {
+      const fileInput = document.getElementById("pdfFile");
+      const requirement = document.getElementById("requirement").value;
+
+      if (!fileInput.files[0]) {
+        alert("请先选择 PDF 文件");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+      formData.append("requirement", requirement);
+
+      try {
+        const res = await fetch("/upload/pdf", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await res.json();
+        const a = data.analyze || {};
+
+        document.getElementById("field_name").value    = a["name"] ?? "";
+        document.getElementById("field_phone").value   = a["phone"] ?? "";
+        document.getElementById("field_email").value   = a["email"] ?? "";
+        document.getElementById("field_address").value = a["address"] ?? "";
+        document.getElementById("field_job").value     = a["Job intention"] ?? "";
+        document.getElementById("field_years").value   = a["years of work"] ?? "";
+        document.getElementById("field_edu").value     = a["educational background"] ?? "";
+        document.getElementById("field_score").value   = a["score"] ?? "";
+        document.getElementById("field_comment").value = a["comment"] ?? "";
+      } catch (err) {
+        alert("请求失败：" + err.message);
+      }
+    }
+  </script>
+
+</body>
+</html>
