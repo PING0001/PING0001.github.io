@@ -7,6 +7,9 @@
 </head>
 <body>
 
+  <input type="text" id="apiBase" placeholder="后端地址，例如 https://your-api.com" />
+  <br /><br />
+
   <input type="file" id="pdfFile" accept=".pdf" />
   <button id="submitBtn" onclick="submitForm()">开始解析</button>
 
@@ -32,22 +35,38 @@
     async function submitForm() {
       const fileInput = document.getElementById("pdfFile");
       const requirement = document.getElementById("requirement").value;
+      const apiBase = document.getElementById("apiBase").value.trim().replace(/\/$/, "");
+
+      if (!apiBase) {
+        alert("请先填写后端地址");
+        return;
+      }
 
       if (!fileInput.files[0]) {
         alert("请先选择 PDF 文件");
         return;
       }
 
+      // 按后端要求：multipart/form-data，字段名 file（PDF文件）+ requirement（表单文本）
       const formData = new FormData();
       formData.append("file", fileInput.files[0]);
       formData.append("requirement", requirement);
 
+      document.getElementById("submitBtn").disabled = true;
+      document.getElementById("submitBtn").textContent = "解析中...";
+
       try {
-        const res = await fetch("/upload/pdf", {
+        const res = await fetch(`${apiBase}/upload/pdf`, {
           method: "POST",
           body: formData,
         });
         const data = await res.json();
+
+        if (!res.ok) {
+          alert("错误：" + (data.error || res.status));
+          return;
+        }
+
         const a = data.analyze || {};
 
         document.getElementById("field_name").value    = a["name"] ?? "";
@@ -61,6 +80,9 @@
         document.getElementById("field_comment").value = a["comment"] ?? "";
       } catch (err) {
         alert("请求失败：" + err.message);
+      } finally {
+        document.getElementById("submitBtn").disabled = false;
+        document.getElementById("submitBtn").textContent = "开始解析";
       }
     }
   </script>
